@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pomi Burger - Crafted Layer by Layer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: #050505;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Top progress bar */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, #ff4d00, #ffb347);
+            z-index: 1000;
+            transition: width 0.05s linear;
+        }
+
+        /* Scroll container */
+        .scroll-container {
+            position: relative;
+            width: 100%;
+            height: 450vh;
+        }
+
+        /* Sticky canvas wrapper */
+        .canvas-wrapper {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Main canvas */
+        #videoCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Radial vignette overlay */
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: radial-gradient(ellipse at center, transparent 0%, rgba(5, 5, 5, 0.3) 60%, rgba(5, 5, 5, 0.7) 100%);
+            z-index: 10;
+        }
+
+        /* Glassmorphic text callouts */
+        .callout {
+            position: fixed;
+            padding: 24px 32px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 20;
+            max-width: 320px;
+            text-align: center;
+        }
+
+        .callout.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Callout positions */
+        .callout-bottom-center {
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%) translateY(30px);
+        }
+
+        .callout-bottom-center.active {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .callout-left {
+            left: 80px;
+            top: 50%;
+            transform: translateY(-50%) translateY(30px);
+            text-align: left;
+        }
+
+        .callout-left.active {
+            transform: translateY(-50%) translateY(0);
+        }
+
+        .callout-right {
+            right: 80px;
+            top: 50%;
+            transform: translateY(-50%) translateY(30px);
+            text-align: right;
+        }
+
+        .callout-right.active {
+            transform: translateY(-50%) translateY(0);
+        }
+
+        /* Footer section */
+        .footer {
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+            background: #050505;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            z-index: 30;
+        }
+
+        .footer h2 {
+            color: #ffffff;
+            font-size: 48px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            letter-spacing: -0.02em;
+        }
+
+        .footer p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 18px;
+            margin-bottom: 40px;
+        }
+
+        .cta-button {
+            padding: 16px 40px;
+            background: linear-gradient(135deg, #ff4d00, #ffb347);
+            border: none;
+            border-radius: 50px;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .cta-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 40px rgba(255, 77, 0, 0.3);
+        }
+
+        /* Hidden video element for frame extraction */
+        #sourceVideo {
+            display: none;
+        }
+
+        /* Loading indicator */
+        .loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 16px;
+            z-index: 50;
+        }
+
+        .loading.hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+    
+    <div class="vignette"></div>
+    
+    <div class="loading" id="loading">Loading video frames...</div>
+    
+    <video id="sourceVideo" crossorigin="anonymous" muted playsinline preload="auto">
+        <source src="/hero-video.mp4" type="video/mp4">
+    </video>
+    
+    <div class="scroll-container" id="scrollContainer">
+        <div class="canvas-wrapper">
+            <canvas id="videoCanvas"></canvas>
+        </div>
+        
+        <!-- Callout 1: 0%–22% -->
+        <div class="callout callout-bottom-center" id="callout1">
+            Crafted Layer by Layer
+        </div>
+        
+        <!-- Callout 2: 28%–54% -->
+        <div class="callout callout-left" id="callout2">
+            01 — Exploded Architecture<br>
+            <span style="font-size: 14px; opacity: 0.7; font-weight: 400;">Toasted sesame brioche, pickles, tomato, and house sauce suspended in mid-air.</span>
+        </div>
+        
+        <!-- Callout 3: 58%–82% -->
+        <div class="callout callout-right" id="callout3">
+            02 — Prime Sear<br>
+            <span style="font-size: 14px; opacity: 0.7; font-weight: 400;">Flame-grilled beef patty, melted aged cheddar, and crisp lettuce.</span>
+        </div>
+        
+        <!-- Callout 4: 84%–100% -->
+        <div class="callout callout-bottom-center" id="callout4">
+            03 — Aromatic Finale<br>
+            <span style="font-size: 14px; opacity: 0.7; font-weight: 400;">Hickory smoke reveal enveloping the burger at peak suspension.</span>
+        </div>
+    </div>
+    
+    <footer class="footer">
+        <h2>Ready to Order</h2>
+        <p>Experience the art of burger craftsmanship</p>
+        <button class="cta-button">Order Now</button>
+    </footer>
+
+    <script>
+        const TARGET_FPS = 30;
+        const LERP_FACTOR = 0.10;
+        
+        const canvas = document.getElementById('videoCanvas');
+        const ctx = canvas.getContext('2d', { alpha: false });
+        const video = document.getElementById('sourceVideo');
+        const scrollContainer = document.getElementById('scrollContainer');
+        const progressBar = document.getElementById('progressBar');
+        const loading = document.getElementById('loading');
+        
+        const callouts = [
+            { el: document.getElementById('callout1'), start: 0, end: 22 },
+            { el: document.getElementById('callout2'), start: 28, end: 54 },
+            { el: document.getElementById('callout3'), start: 58, end: 82 },
+            { el: document.getElementById('callout4'), start: 84, end: 100 }
+        ];
+        
+        let frames = [];
+        let totalFrames = 0;
+        let useFrameCache = false;
+        let currentScrollProgress = 0;
+        let targetScrollProgress = 0;
+        let videoDuration = 0;
+        
+        // Setup canvas with high-DPI support
+        function setupCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            
+            ctx.scale(dpr, dpr);
+            canvas.style.width = rect.width + 'px';
+            canvas.style.height = rect.height + 'px';
+        }
+        
+        // Skip frame extraction - use direct video scrubbing for performance
+        async function extractFrames() {
+            useFrameCache = false;
+            loading.classList.add('hidden');
+            
+            // Load video metadata
+            await new Promise((resolve, reject) => {
+                video.onloadedmetadata = resolve;
+                video.onerror = reject;
+                video.src = '/hero-video.mp4';
+            });
+            
+            videoDuration = video.duration;
+            video.currentTime = 0;
+        }
+        
+        // Render frame based on progress
+        function renderFrame(progress) {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            
+            ctx.fillStyle = '#050505';
+            ctx.fillRect(0, 0, rect.width, rect.height);
+            
+            if (useFrameCache && frames.length > 0) {
+                const frameIndex = Math.floor(progress * (frames.length - 1));
+                const frame = frames[frameIndex];
+                
+                if (frame) {
+                    // Calculate object-fit: cover dimensions
+                    const canvasRatio = rect.width / rect.height;
+                    const frameRatio = frame.width / frame.height;
+                    
+                    let drawWidth, drawHeight, drawX, drawY;
+                    
+                    if (canvasRatio > frameRatio) {
+                        drawWidth = rect.width;
+                        drawHeight = rect.width / frameRatio;
+                        drawX = 0;
+                        drawY = (rect.height - drawHeight) / 2;
+                    } else {
+                        drawHeight = rect.height;
+                        drawWidth = rect.height * frameRatio;
+                        drawX = (rect.width - drawWidth) / 2;
+                        drawY = 0;
+                    }
+                    
+                    ctx.drawImage(frame, drawX, drawY, drawWidth, drawHeight);
+                }
+            } else {
+                // Fallback to direct video scrubbing
+                if (video.duration) {
+                    video.currentTime = progress * video.duration;
+                    
+                    const videoRatio = video.videoWidth / video.videoHeight;
+                    const canvasRatio = rect.width / rect.height;
+                    
+                    let drawWidth, drawHeight, drawX, drawY;
+                    
+                    if (canvasRatio > videoRatio) {
+                        drawWidth = rect.width;
+                        drawHeight = rect.width / videoRatio;
+                        drawX = 0;
+                        drawY = (rect.height - drawHeight) / 2;
+                    } else {
+                        drawHeight = rect.height;
+                        drawWidth = rect.height * videoRatio;
+                        drawX = (rect.width - drawWidth) / 2;
+                        drawY = 0;
+                    }
+                    
+                    ctx.drawImage(video, drawX, drawY, drawWidth, drawHeight);
+                }
+            }
+        }
+        
+        // Update callouts based on scroll progress
+        function updateCallouts(progress) {
+            const percentage = progress * 100;
+            
+            callouts.forEach(callout => {
+                if (percentage >= callout.start && percentage <= callout.end) {
+                    callout.el.classList.add('active');
+                } else {
+                    callout.el.classList.remove('active');
+                }
+            });
+        }
+        
+        // Animation loop
+        function animate() {
+            // Smooth lerp for scroll progress
+            currentScrollProgress += (targetScrollProgress - currentScrollProgress) * LERP_FACTOR;
+            
+            // Render frame
+            renderFrame(currentScrollProgress);
+            
+            // Update callouts
+            updateCallouts(currentScrollProgress);
+            
+            // Update progress bar
+            progressBar.style.width = (currentScrollProgress * 100) + '%';
+            
+            requestAnimationFrame(animate);
+        }
+        
+        // Scroll handler
+        function handleScroll() {
+            const scrollTop = window.scrollY;
+            const maxScroll = scrollContainer.offsetHeight - window.innerHeight;
+            targetScrollProgress = Math.max(0, Math.min(1, scrollTop / maxScroll));
+        }
+        
+        // Resize handler
+        function handleResize() {
+            setupCanvas();
+            renderFrame(currentScrollProgress);
+        }
+        
+        // Initialize
+        async function init() {
+            setupCanvas();
+            await extractFrames();
+            
+            window.addEventListener('scroll', handleScroll, { passive: true });
+            window.addEventListener('resize', handleResize);
+            
+            // Initial scroll position
+            handleScroll();
+            
+            // Start animation loop
+            animate();
+        }
+        
+        init();
+    </script>
+</body>
+</html>
