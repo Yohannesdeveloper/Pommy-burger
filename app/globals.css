@@ -596,3 +596,54 @@ html[data-theme="light"] .footer-badge{color:#141518}
   .theme-toggle{padding:0 12px}
   .neo-toast{left:14px;right:14px;bottom:82px;justify-content:space-between}
 }
+
+.qr-card{
+  display:inline-flex;
+  align-items:center;
+  gap:14px;
+  padding:10px 14px 10px 10px;
+  border-radius:18px;
+  background:rgba(17,18,20,.06);
+  border:1px solid rgba(17,18,20,.12);
+  color:var(--obsidian);
+  text-decoration:none;
+  transition:transform .22s ease,background-color .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.qr-card:hover{
+  transform:translateY(-2px);
+  background:rgba(17,18,20,.09);
+  border-color:rgba(227,38,54,.38);
+  box-shadow:0 10px 24px rgba(17,18,20,.12);
+}
+.qr-code-frame{
+  display:grid;
+  place-items:center;
+  padding:7px;
+  border-radius:12px;
+  background:#ffffff;
+  box-shadow:0 2px 8px rgba(17,18,20,.08);
+  flex-shrink:0;
+}
+.qr-card-copy{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:3px;
+}
+.qr-card-kicker{
+  font-size:8px;
+  font-weight:700;
+  letter-spacing:.14em;
+  color:var(--red);
+}
+.qr-card-copy strong{
+  font-size:12px;
+  font-weight:700;
+  line-height:1.25;
+  color:var(--obsidian);
+}
+.qr-card-url{
+  font-size:10px;
+  font-weight:600;
+  color:#555961;
+}

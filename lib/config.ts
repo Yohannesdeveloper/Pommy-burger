@@ -1,6 +1,7 @@
 export const brand = {
   name: "Pomi Burger",
   tagline: "Big bites. Zero small talk.",
+  liveUrl: "https://pommy-burger.vercel.app/",
   palette: {
     obsidian: "#111214",
     pitBlack: "#08090A",

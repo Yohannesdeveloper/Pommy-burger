@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { business, demoOffer } from "@/lib/config";
+import { brand, business, demoOffer } from "@/lib/config";
 import { categories, formatPrice, Product, products } from "@/lib/menu";
 import { useCart, type CartLine } from "@/lib/cartContext";
 import SiteHeader from "@/components/SiteHeader";
@@ -19,6 +19,7 @@ import TiltCard from "@/components/TiltCard";
 import SpotlightCard from "@/components/SpotlightCard";
 import CountUp from "@/components/CountUp";
 import ShinyText from "@/components/ShinyText";
+import QrCodeCard from "@/components/QrCodeCard";
 
 const proteins = { Beef: 260, Chicken: 240, "Plant patty": 260 } as const;
 const buns = { "Potato bun": 0, "Sesame brioche": 35, "Lettuce wrap": 0 } as const;
@@ -883,6 +884,7 @@ export default function HomePage() {
             </p>
           </div>
           <div className="find-cta">
+            <QrCodeCard url={brand.liveUrl} />
             <Magnet strength={10}>
               <Link className="button button-amber" href="/menu">
                 Browse Full Menu <Icon name="arrow" />
